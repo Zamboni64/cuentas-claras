@@ -1,6 +1,12 @@
 # Datos personales y archivos locales: nunca se suben a GitHub
 privado/
 respaldo-*.json
+*.apk
+*.jks
+*.keystore
+android/build/
+.idea/
+*.iml
 node_modules/
 .firebase/
 *-debug.log

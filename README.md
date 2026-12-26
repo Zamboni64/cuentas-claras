@@ -25,7 +25,7 @@ HTML, CSS y JavaScript puros, sin frameworks ni compilación.
 | Documento | Contenido | Quién escribe |
 |---|---|---|
 | `miembros/{uid}` | `rol`: `acreedor` o `deudor` | Nadie desde la app; se crean en la consola |
-| `deuda/actual` | Monto inicial y los dos nombres | El acreedor |
+| `deuda/actual` | Monto inicial, los dos nombres y la fecha del próximo pago | El acreedor |
 | `pagos/{id}` | Valor, fecha, estado, motivo y miniatura | El deudor crea pendientes; el acreedor decide |
 | `fotos/{id}` | La foto comprimida (máximo 700 KB) | Quien registra el pago, junto con él |
 
@@ -49,6 +49,12 @@ python3 -m http.server 8000
 ```
 
 Abra `http://localhost:8000`. Con el emulador de Firebase encendido (proyecto `demo-cuentas`), use `http://localhost:8000/?emulador=1`.
+
+## La app de Android y el widget
+
+La carpeta `android/` tiene una app pequeña que abre esta misma página y agrega un widget con el saldo y la fecha del próximo pago. `android/construir.sh` crea la APK con las herramientas del SDK de Android, sin Gradle. Los cambios de la página le llegan solos; solo hay que instalar otra APK si cambia algo dentro de `android/`. En ese caso, suba `VERSION_CODIGO` y `VERSION_NOMBRE` en ese archivo.
+
+La APK se firma con `privado/firma.jks` y la clave de `privado/firma-clave.txt`. No se suben a GitHub: guarde una copia de los dos, porque sin ellos no se puede actualizar la app sin desinstalarla.
 
 ## Publicar un cambio
 

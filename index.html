@@ -53,6 +53,7 @@
         <label>Su nombre<input id="cAcreedor" maxlength="60" autocomplete="off"></label>
         <label>Nombre de quien le debe<input id="cDeudor" maxlength="60" autocomplete="off"></label>
         <label class="valor">Monto inicial<input id="cMonto" class="plata num" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+        <label>Fecha del próximo pago (opcional)<input type="date" id="cProximo"></label>
         <div class="error" id="cError" role="alert"></div>
         <button class="primary" type="submit">Guardar</button>
         <button class="ghost" type="button" id="cCancelar" hidden>Cancelar</button>
@@ -67,6 +68,7 @@
       <div class="sub num" id="hSub"></div>
       <div class="bar"><i id="hBar" style="width:0%"></i></div>
     </div>
+    <div class="note plain" id="proximo" hidden></div>
     <div class="stats dos">
       <div class="stat"><b class="num" id="sPagado"></b><span>Pagado</span></div>
       <div class="stat"><b class="num" id="sPorAprobar"></b><span>Por aprobar</span></div>
@@ -110,7 +112,12 @@
         <button class="ghost" type="button" id="mSalir">Cerrar sesión</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="mWidget" hidden>
+      <h2>Widget</h2>
+      <p class="small muted" style="margin-bottom:12px">Muestra el saldo y el próximo pago en la pantalla de inicio. Cualquiera que vea su teléfono podrá verlos.</p>
+      <button class="ghost" type="button" id="mPoner">Agregar el widget</button>
+    </div>
+    <div class="card" id="mInstalar">
       <h2>Instalar en el teléfono</h2>
       <p class="small"><b>iPhone:</b> en Safari, toque Compartir y luego "Agregar a pantalla de inicio".</p>
       <p class="small" style="margin-top:6px"><b>Android:</b> en Chrome, toque el menú ⋮ y luego "Agregar a pantalla principal".</p>

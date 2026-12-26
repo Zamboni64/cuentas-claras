@@ -3,7 +3,7 @@
 
    Las cachés se comparten con las demás apps publicadas en la misma dirección. Por eso esta app solo borra
    las suyas (las que empiezan por PREFIJO) y, si otra app borró las de aquí, las vuelve a llenar. */
-const VERSION = "1.0";
+const VERSION = "1.1";
 const PREFIJO = "cuentas-claras-";
 const CACHE = PREFIJO + "app-" + VERSION;
 const CACHE_FIREBASE = PREFIJO + "firebase";
