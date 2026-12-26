@@ -1,7 +1,7 @@
 /* La interfaz: dibuja las pantallas y responde a los botones. Los datos llegan de nube.js por CC.alCambiar. */
 (function () {
   "use strict";
-  var VERSION_APP = "1.0";
+  var VERSION_APP = "1.1";
   var M = window.Motor;
   function $(id) { return document.getElementById(id); }
 
@@ -54,6 +54,13 @@
     if (est.deuda && est.pagos) { cuenta = M.calcular(est.deuda.montoInicial, est.pagos); dibujarCuenta(); }
   }
 
+  /* Solo en la app de Android: le pasa al widget el saldo y el próximo pago. */
+  var android = window.CuentasAndroid;
+  function avisarWidget(proximo) {
+    if (!android || !window.Nube) return;
+    android.actualizar(JSON.stringify(Object.assign({ saldo: cuenta.saldo, proximoPago: proximo, rol: est.rol }, window.Nube.paraWidget())));
+  }
+
   function dibujarCuenta() {
     var d = est.deuda, saldada = cuenta.saldo <= 0;
     $("hLab").textContent = saldada ? "Deuda saldada" : acreedor() ? d.nombreDeudor + " le debe" : "Usted le debe a " + d.nombreAcreedor;
@@ -62,6 +69,12 @@
     $("hBar").style.width = cuenta.avance + "%";
     $("sPagado").textContent = M.money(cuenta.pagado);
     $("sPorAprobar").textContent = M.money(cuenta.porAprobar);
+
+    var px = saldada ? "" : d.proximoPago || "", vencido = px && px < M.hoy();
+    $("proximo").hidden = !px;
+    $("proximo").className = "note " + (vencido ? "warn" : "plain");
+    $("proximo").textContent = !px ? "" : px === M.hoy() ? "El próximo pago es hoy." : (vencido ? "El pago estaba previsto para el " : "Próximo pago: ") + M.fechaCorta(px) + (vencido ? "." : "");
+    avisarWidget(px);
 
     var recientes = cuenta.lista.slice().reverse();
     var pend = recientes.filter(function (p) { return p.estado === "pendiente"; });
@@ -133,7 +146,7 @@
   $("fDatos").addEventListener("submit", function (ev) {
     ev.preventDefault();
     enviar(this, "cError", function () {
-      var d = { nombreAcreedor: $("cAcreedor").value.trim(), nombreDeudor: $("cDeudor").value.trim(), montoInicial: M.leerValor($("cMonto").value) };
+      var d = { nombreAcreedor: $("cAcreedor").value.trim(), nombreDeudor: $("cDeudor").value.trim(), montoInicial: M.leerValor($("cMonto").value), proximoPago: $("cProximo").value };
       if (!d.nombreAcreedor || !d.nombreDeudor) falla("Escriba los dos nombres.");
       if (!d.montoInicial) falla("Escriba el monto inicial.");
       if (d.montoInicial > 1000000000) falla("El monto es demasiado grande.");
@@ -144,6 +157,7 @@
   $("cCancelar").addEventListener("click", function () { editandoDatos = false; dibujar(); });
   $("mDatos").addEventListener("click", function () {
     $("cAcreedor").value = est.deuda.nombreAcreedor; $("cDeudor").value = est.deuda.nombreDeudor; $("cMonto").value = M.money(est.deuda.montoInicial);
+    $("cProximo").value = est.deuda.proximoPago || "";
     $("cError").textContent = ""; editandoDatos = true; dibujar();
   });
 
@@ -253,9 +267,16 @@
     window.Nube.recuperar(est.correo).then(function () { avisar("Le enviamos un correo con el enlace para cambiar la contraseña. Revise también el correo no deseado."); },
       function (e) { est.error = e.message; dibujar(); });
   });
+  $("mWidget").hidden = !android; $("mInstalar").hidden = !!android;
+  $("mPoner").addEventListener("click", function () {
+    if (!android.ponerWidget()) avisar("Mantenga presionada la pantalla de inicio, toque Widgets y busque Cuentas Claras.");
+  });
   $("mVersion").textContent = "Versión " + VERSION_APP;
 
-  window.CC = { alCambiar: function (nuevo) { est = nuevo; dibujar(); } };
+  window.CC = { alCambiar: function (nuevo) {
+    est = nuevo; dibujar();
+    if (android && (est.fase === "sinSesion" || est.fase === "sinAcceso")) android.borrar(); // el widget no debe seguir mostrando el saldo
+  } };
   window.addEventListener("online", dibujar);
   window.addEventListener("offline", dibujar);
   dibujar();

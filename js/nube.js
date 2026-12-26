@@ -81,6 +81,14 @@ window.Nube = {
     const ref = F.doc(db, "deuda", "actual");
     return F.runTransaction(db, async function (t) { t.set(ref, d); });
   }); },
+  /* Lo que necesita el widget de Android para consultar el saldo sin abrir la app.
+     Usa la misma sesión y las mismas reglas; queda en el almacenamiento privado de la app. */
+  paraWidget: function () {
+    const cfg = auth.app.options;
+    return { sesion: auth.currentUser ? auth.currentUser.refreshToken : "",
+      urlSesion: (EMULADOR ? "http://localhost:9099/" : "https://") + "securetoken.googleapis.com/v1/token?key=" + cfg.apiKey,
+      urlDatos: (EMULADOR ? "http://localhost:8080" : "https://firestore.googleapis.com") + "/v1/projects/" + cfg.projectId + "/databases/(default)/documents" };
+  },
   nuevoId: function () { return F.doc(F.collection(db, "pagos")).id; },
   /* El id se crea al empezar el formulario: si se corta la señal y se reintenta, el pago no se duplica. */
   registrar: function (p) { return intentar(function () {
