@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuentas Claras</title>
+<meta name="description" content="Seguimiento de una deuda entre dos personas: pagos, fotos y saldo.">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0E13" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Cuentas Claras</h1><span class="small muted" id="quien"></span></div>
+
+  <div class="note warn" id="sinRed" role="status" hidden>Sin internet. Ve los últimos datos guardados; para registrar o aprobar pagos necesita conexión.</div>
+  <div class="note bad" id="errorNube" role="alert" hidden></div>
+  <div class="note ok" id="aviso" role="status" hidden></div>
+
+  <!-- Cargando, sin acceso o sin configurar -->
+  <section class="tab" id="p-mensaje">
+    <div class="card"><h2 id="msgTitulo">Cargando…</h2><p class="muted" id="msgTexto"></p>
+      <button class="ghost" id="msgSalir" type="button" style="margin-top:12px" hidden>Cerrar sesión</button></div>
+  </section>
+
+  <section class="tab" id="p-entrar" hidden>
+    <div class="card">
+      <h2>Iniciar sesión</h2>
+      <form id="fEntrar" novalidate>
+        <label>Correo<input type="email" id="eCorreo" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label>Contraseña<input type="password" id="eClave" autocomplete="current-password"></label>
+        <div class="error" id="eError" role="alert"></div>
+        <button class="primary" type="submit">Entrar</button>
+        <button class="link" type="button" id="eOlvide" style="align-self:center">Olvidé mi contraseña</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Datos de la deuda: la primera vez y desde "Más" (solo quien presta) -->
+  <section class="tab" id="p-datos" hidden>
+    <div class="card">
+      <h2 id="cTitulo">Datos de la deuda</h2>
+      <form id="fDatos" novalidate>
+        <label>Su nombre<input id="cAcreedor" maxlength="60" autocomplete="off"></label>
+        <label>Nombre de quien le debe<input id="cDeudor" maxlength="60" autocomplete="off"></label>
+        <label class="valor">Monto inicial<input id="cMonto" class="plata num" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+        <div class="error" id="cError" role="alert"></div>
+        <button class="primary" type="submit">Guardar</button>
+        <button class="ghost" type="button" id="cCancelar" hidden>Cancelar</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-inicio" hidden>
+    <div class="card hero">
+      <div class="lab" id="hLab"></div>
+      <div class="big num" id="hSaldo"></div>
+      <div class="sub num" id="hSub"></div>
+      <div class="bar"><i id="hBar" style="width:0%"></i></div>
+    </div>
+    <div class="stats dos">
+      <div class="stat"><b class="num" id="sPagado"></b><span>Pagado</span></div>
+      <div class="stat"><b class="num" id="sPorAprobar"></b><span>Por aprobar</span></div>
+    </div>
+    <div class="card" id="cPendientes"><h2 id="pTitulo">Pagos por aprobar</h2><div id="lPendientes"></div></div>
+    <button class="primary" type="button" id="irRegistrar">Registrar un pago</button>
+  </section>
+
+  <section class="tab" id="tab-registrar" hidden>
+    <div class="card">
+      <h2>Registrar un pago</h2>
+      <form id="fPago" novalidate>
+        <label class="valor">Valor<input id="rValor" class="plata num" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+        <label>Fecha del pago<input type="date" id="rFecha"></label>
+        <div class="rotulo" id="rFotoRotulo">Foto del comprobante</div>
+        <img class="vista-foto" id="rVista" alt="Foto elegida" hidden>
+        <div class="fila">
+          <button class="ghost" type="button" id="rTomar">Tomar foto</button>
+          <button class="ghost" type="button" id="rElegir">Elegir foto</button>
+        </div>
+        <input class="oculto" type="file" accept="image/*" capture="environment" id="rCamara" tabindex="-1" aria-hidden="true">
+        <input class="oculto" type="file" accept="image/*" id="rGaleria" tabindex="-1" aria-hidden="true">
+        <p class="small muted" id="rAyuda"></p>
+        <div class="error" id="rError" role="alert"></div>
+        <button class="primary" type="submit" id="rEnviar">Registrar pago</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-historial" hidden>
+    <div class="card"><h2>Historial</h2><div id="lHistorial"></div></div>
+  </section>
+
+  <section class="tab" id="tab-mas" hidden>
+    <div class="card">
+      <h2>Su cuenta</h2>
+      <p class="muted" id="mCorreo" style="overflow-wrap:anywhere;margin-bottom:12px"></p>
+      <div class="stack">
+        <button class="ghost" type="button" id="mDatos">Editar los datos de la deuda</button>
+        <button class="ghost" type="button" id="mClave">Cambiar mi contraseña</button>
+        <button class="ghost" type="button" id="mSalir">Cerrar sesión</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Instalar en el teléfono</h2>
+      <p class="small"><b>iPhone:</b> en Safari, toque Compartir y luego "Agregar a pantalla de inicio".</p>
+      <p class="small" style="margin-top:6px"><b>Android:</b> en Chrome, toque el menú ⋮ y luego "Agregar a pantalla principal".</p>
+    </div>
+    <p class="small muted" id="mVersion" style="text-align:center"></p>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Secciones" hidden>
+  <button type="button" data-tab="inicio">Inicio<span class="badge" id="globo" hidden></span></button>
+  <button type="button" data-tab="registrar">Registrar</button>
+  <button type="button" data-tab="historial">Historial</button>
+  <button type="button" data-tab="mas">Más</button>
+</nav>
+
+<dialog id="dFoto" aria-label="Foto del pago"><p class="muted" id="dFotoMsg"></p><img id="dFotoImg" alt="Foto del pago" hidden><button class="ghost" type="button" data-cerrar>Cerrar</button></dialog>
+
+<dialog id="dAccion" aria-labelledby="aTitulo">
+  <h2 id="aTitulo"></h2><p class="muted" id="aTexto"></p>
+  <form id="fAccion" novalidate>
+    <label id="aMotivoL">Motivo<textarea id="aMotivo" maxlength="300"></textarea></label>
+    <label id="aFechaL">Fecha del pago<input type="date" id="aFecha"></label>
+    <div class="error" id="aError" role="alert"></div>
+    <div class="fila"><button class="ghost" type="button" data-cerrar>Cancelar</button><button class="primary" type="submit" id="aOk"></button></div>
+  </form>
+</dialog>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/foto.js"></script>
+<script src="js/app.js"></script>
+<script type="module" src="js/nube.js"></script>
+</body>
+</html>
