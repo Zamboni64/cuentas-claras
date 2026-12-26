@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Sigue el tema claro u oscuro del teléfono; la página lo detecta sola. -->
+  <style name="Tema" parent="android:Theme.DeviceDefault.DayNight">
+    <item name="android:windowActionBar">false</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:statusBarColor">@color/fondo</item>
+    <item name="android:navigationBarColor">@color/fondo</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:windowBackground">@color/fondo</item>
+  </style>
+</resources>
