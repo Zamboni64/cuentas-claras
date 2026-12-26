@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Cuentas Claras</string>
+  <string name="widget">Saldo y próximo pago</string>
+  <color name="fondo">#F3F5F8</color>
+  <color name="noche">#0B1E4F</color>
+  <style name="Tema" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+</resources>
